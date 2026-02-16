@@ -25,6 +25,24 @@ const GameArena = ({ userData, onReset }) => {
         setBgImage(bgs[Math.floor(Math.random() * bgs.length)]);
     }, []);
 
+    // Keyboard controls
+    useEffect(() => {
+        const handleKeyDown = (e) => {
+            if (gameState !== 'fight' || turn !== 'player') return;
+
+            const key = e.key.toLowerCase();
+            const code = e.code;
+
+            if (key === 'a' || code === 'KeyA') playerAttack(0);
+            if (key === 's' || code === 'KeyS') playerAttack(1);
+            if (key === 'd' || code === 'KeyD') playerAttack(2);
+            if (key === 'w' || code === 'KeyW') playerAttack(3);
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [gameState, turn, playerAttack]);
+
     const handlePlayAgain = () => {
         resetGame();
         onReset();
@@ -62,8 +80,8 @@ const GameArena = ({ userData, onReset }) => {
                     <div className="bg-red-600 text-white font-black text-3xl md:text-5xl border-4 border-white px-3 py-1 -rotate-6 shadow-[4px_4px_0_rgba(0,0,0,0.5)] z-10">
                         VS
                     </div>
-                    <div className="bg-black/50 text-white font-mono text-sm mt-2 px-2 rounded backdrop-blur-sm border border-white/20">
-                        {gameState === 'fight' ? 'FIGHT!' : 'FINISH'}
+                    <div className="bg-black/50 text-white font-mono text-sm mt-2 px-2 rounded backdrop-blur-sm border border-white/20 uppercase tracking-tighter">
+                        {gameState === 'fight' ? 'FIGHT!' : "THAT'S CORPORATE!"}
                     </div>
                 </div>
 
@@ -82,8 +100,10 @@ const GameArena = ({ userData, onReset }) => {
                 </div>
             </div>
 
-            <div className="flex-1 relative z-10 flex w-full max-w-7xl mx-auto px-4 md:px-20 pb-0 items-end justify-between pointer-events-none">
-                <div className="w-1/3 md:w-1/4 h-[50vh] flex items-end justify-start">
+            {/* --- FIGHT STAGE --- */}
+            {/* Added min-h-[400px] to ensure visibility */}
+            <div className="flex-1 relative z-10 flex w-full max-w-7xl mx-auto px-4 md:px-20 pb-0 items-end justify-between pointer-events-none min-h-[400px]">
+                <div className="w-[300px] h-[50vh] flex items-end justify-start shrink-0 relative">
                     <Fighter
                         userData={userData}
                         isPlayer={true}
@@ -91,12 +111,11 @@ const GameArena = ({ userData, onReset }) => {
                     />
                 </div>
 
-                {/* Hit Effects / Center Area (Could add particle effects here) */}
+                {/* Hit Effects / Center Area */}
 
                 {/* Enemy Sprite */}
-                <div className="w-1/3 md:w-1/4 h-[50vh] flex items-end justify-end">
+                <div className="w-[300px] h-[50vh] flex items-end justify-end shrink-0 relative">
                     <Fighter
-                        image={"https://api.dicebear.com/7.x/avataaars/svg?seed=Manager"}
                         isPlayer={false}
                         isAttacking={turn === 'enemy' && gameState === 'fight'}
                     />

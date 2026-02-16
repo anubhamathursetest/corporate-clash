@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 
 const ATTACKS = [
-    { name: "Per my last email", damage: 10, type: "light", cooldown: 0 },
-    { name: "Let's circle back", damage: 20, type: "medium", cooldown: 2 },
-    { name: "As per our conversation", damage: 35, type: "heavy", cooldown: 4 },
-    { name: "I hope this finds you well", damage: 50, type: "special", cooldown: 6 }
+    { name: "Status Query", damage: 10, type: "light", cooldown: 0 },
+    { name: "Clarification Query", damage: 20, type: "medium", cooldown: 2 },
+    { name: "Priority Query", damage: 35, type: "heavy", cooldown: 4 },
+    { name: "Executive Query", damage: 50, type: "special", cooldown: 6 }
 ];
 
 const ENEMY_ATTACKS = [
@@ -17,7 +17,7 @@ const ENEMY_ATTACKS = [
 ];
 
 export const useGameLogic = (playerImage) => {
-    const [gameState, setGameState] = useState('select'); // select, fight, result
+    const [gameState, setGameState] = useState('fight'); // select, fight, result
     const [playerHP, setPlayerHP] = useState(100);
     const [enemyHP, setEnemyHP] = useState(100);
     const [turn, setTurn] = useState('player'); // player, enemy
