@@ -3,17 +3,17 @@ import CharacterSelect from './components/CharacterSelect';
 import GameArena from './components/GameArena';
 
 function App() {
-  const [playerImage, setPlayerImage] = useState(null);
+  const [userData, setUserData] = useState(null);
   const [gameStarted, setGameStarted] = useState(false);
 
-  const handleStartGame = (image) => {
-    setPlayerImage(image);
+  const handleStartGame = (data) => {
+    setUserData(data);
     setGameStarted(true);
   };
 
   const handleReset = () => {
     setGameStarted(false);
-    setPlayerImage(null);
+    setUserData(null);
   };
 
   return (
@@ -22,7 +22,7 @@ function App() {
         {!gameStarted ? (
           <CharacterSelect onStart={handleStartGame} />
         ) : (
-          <GameArena playerImage={playerImage} onReset={handleReset} />
+          <GameArena userData={userData} onReset={handleReset} />
         )}
       </div>
     </div>

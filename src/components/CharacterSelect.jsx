@@ -1,125 +1,79 @@
-import React, { useState, useRef } from 'react';
-import { Camera, Upload, User } from 'lucide-react';
+import React, { useState } from 'react';
+import { User, ShieldCheck } from 'lucide-react';
 
 const CharacterSelect = ({ onStart }) => {
-    const [image, setImage] = useState(null);
-    const videoRef = useRef(null);
-    const [isCameraOpen, setIsCameraOpen] = useState(false);
+    const [name, setName] = useState('');
+    const [gender, setGender] = useState('male'); // male, female
 
-    const handleFileUpload = (e) => {
-        const file = e.target.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                setImage(reader.result);
-            };
-            reader.readAsDataURL(file);
-        }
-    };
-
-    const startCamera = async () => {
-        setIsCameraOpen(true);
-        try {
-            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-            if (videoRef.current) {
-                videoRef.current.srcObject = stream;
-            }
-        } catch (err) {
-            console.error("Error accessing camera:", err);
-            alert("Could not access camera. Please upload a file instead.");
-            setIsCameraOpen(false);
-        }
-    };
-
-    const capturePhoto = () => {
-        const video = videoRef.current;
-        if (video) {
-            const canvas = document.createElement('canvas');
-            canvas.width = video.videoWidth;
-            canvas.height = video.videoHeight;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-            setImage(canvas.toDataURL('image/png'));
-
-            // Stop stream
-            const stream = video.srcObject;
-            const tracks = stream.getTracks();
-            tracks.forEach(track => track.stop());
-            setIsCameraOpen(false);
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        if (name.trim()) {
+            onStart({ name: name.trim(), gender });
         }
     };
 
     return (
-        <div className="flex flex-col items-center justify-center min-h-[60vh] text-center gap-8">
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
-                Corporate Clash
-            </h1>
-            <p className="text-gray-400">Identify yourself before the meeting.</p>
-
-            {/* Avatar Preview */}
-            <div className="w-48 h-48 rounded-full border-4 border-dashed border-gray-600 flex items-center justify-center overflow-hidden bg-gray-800 relative">
-                {image ? (
-                    <img src={image} alt="Avatar" className="w-full h-full object-cover" />
-                ) : isCameraOpen ? (
-                    <video ref={videoRef} autoPlay className="w-full h-full object-cover" />
-                ) : (
-                    <User size={64} className="text-gray-600" />
-                )}
+        <div className="flex flex-col items-center justify-center min-h-[60vh] text-center gap-6 p-4 select-none">
+            <div className="space-y-2">
+                <h1 className="text-5xl font-black bg-gradient-to-r from-yellow-400 via-red-500 to-purple-600 bg-clip-text text-transparent italic tracking-tighter uppercase">
+                    Corporate Clash
+                </h1>
+                <p className="text-gray-400 font-mono text-sm uppercase tracking-widest bg-black/40 px-4 py-1 rounded inline-block">
+                    New Hire Onboarding
+                </p>
             </div>
 
-            {/* Actions */}
-            <div className="flex gap-4">
-                {isCameraOpen ? (
-                    <button
-                        onClick={capturePhoto}
-                        className="flex items-center gap-2 px-6 py-3 bg-red-600 hover:bg-red-500 rounded-lg font-semibold transition-colors"
-                    >
-                        <Camera size={20} /> Capture
-                    </button>
-                ) : (
-                    <>
-                        <label className="flex items-center gap-2 px-6 py-3 bg-gray-700 hover:bg-gray-600 rounded-lg cursor-pointer transition-colors">
-                            <Upload size={20} /> Upload
-                            <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
-                        </label>
-                        <button
-                            onClick={startCamera}
-                            className="flex items-center gap-2 px-6 py-3 bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors"
-                        >
-                            <Camera size={20} /> Camera
-                        </button>
-                        <button
-                            id="test-flow-btn"
-                            onClick={async () => {
-                                try {
-                                    const response = await fetch('/testImg.png');
-                                    const blob = await response.blob();
-                                    const reader = new FileReader();
-                                    reader.onloadend = () => {
-                                        setImage(reader.result);
-                                    };
-                                    reader.readAsDataURL(blob);
-                                } catch (e) {
-                                    console.error("Failed to load test image", e);
-                                }
-                            }}
-                            className="flex items-center gap-2 px-6 py-3 bg-indigo-900/50 hover:bg-indigo-800/50 rounded-lg transition-colors text-xs text-indigo-300 border border-indigo-700/50"
-                        >
-                            Test Flow
-                        </button>
-                    </>
-                )}
-            </div>
+            <form onSubmit={handleSubmit} className="w-full max-w-sm bg-black/60 backdrop-blur-md p-8 rounded-2xl border-4 border-yellow-500 shadow-2xl space-y-6">
+                {/* Name Input */}
+                <div className="space-y-2 text-left">
+                    <label className="text-yellow-400 font-bold text-xs uppercase tracking-widest ml-1">Employee Name</label>
+                    <div className="relative">
+                        <input
+                            type="text"
+                            value={name}
+                            onChange={(e) => setName(e.target.value)}
+                            placeholder="Ex: John Doe"
+                            className="w-full bg-gray-900 border-2 border-gray-700 p-4 rounded-xl text-white focus:border-yellow-500 outline-none transition-all font-bold placeholder:text-gray-600"
+                            required
+                        />
+                        <User size={20} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500" />
+                    </div>
+                </div>
 
-            {/* Start Button */}
-            {image && (
+                {/* Gender Selection */}
+                <div className="space-y-2 text-left">
+                    <label className="text-yellow-400 font-bold text-xs uppercase tracking-widest ml-1">Department (Gender)</label>
+                    <div className="grid grid-cols-2 gap-4">
+                        <button
+                            type="button"
+                            onClick={() => setGender('male')}
+                            className={`py-3 rounded-xl border-2 font-bold transition-all ${gender === 'male' ? 'bg-blue-600 border-white text-white shadow-[0_0_15px_rgba(37,99,235,0.5)]' : 'bg-gray-800 border-gray-700 text-gray-500'}`}
+                        >
+                            MALE
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setGender('female')}
+                            className={`py-3 rounded-xl border-2 font-bold transition-all ${gender === 'female' ? 'bg-pink-600 border-white text-white shadow-[0_0_15px_rgba(219,39,119,0.5)]' : 'bg-gray-800 border-gray-700 text-gray-500'}`}
+                        >
+                            FEMALE
+                        </button>
+                    </div>
+                </div>
+
+                {/* Action */}
                 <button
-                    onClick={() => onStart(image)}
-                    className="px-12 py-4 bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl font-bold text-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all mt-4"
+                    type="submit"
+                    className="w-full py-5 bg-gradient-to-r from-yellow-400 to-yellow-600 text-black font-black text-xl rounded-xl shadow-lg hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-3 border-b-4 border-yellow-800"
                 >
+                    <ShieldCheck size={28} />
                     ENTER MEETING
                 </button>
-            )}
+            </form>
+
+            <div className="mt-8 text-gray-500 text-xs font-mono animate-pulse">
+                STRESS LEVELS: OPTIMAL | COFFEE STATUS: FULL
+            </div>
         </div>
     );
 };
